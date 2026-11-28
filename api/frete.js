@@ -154,10 +154,14 @@ async function buscarCep(cep) {
   let respondeu = false; // algum serviço deu uma resposta definitiva (achou ou "não existe")
   const diag = {};
 
-  // 1) AwesomeAPI: endereço + coordenadas do CEP
+  // 1) AwesomeAPI: endereço + coordenadas do CEP.
+  // Sem chave ela costuma recusar consultas de servidores (erro 429); com a chave gratuita
+  // (variável AWESOMEAPI_KEY no Vercel) o limite é de 100 mil consultas por mês.
+  const chaveAwesome = (process.env.AWESOMEAPI_KEY || '').trim();
   try {
-    const r = await getJson(`https://cep.awesomeapi.com.br/json/${cep}`);
-    diag.awesomeapi = { status: r.status };
+    const urlAwesome = `https://cep.awesomeapi.com.br/json/${cep}` + (chaveAwesome ? `?token=${encodeURIComponent(chaveAwesome)}` : '');
+    const r = await getJson(urlAwesome, 3500, chaveAwesome ? { 'x-api-key': chaveAwesome } : {});
+    diag.awesomeapi = { status: r.status, comChave: !!chaveAwesome };
     if (r.ok && r.json && r.json.cep) {
       respondeu = true;
       endereco = {
@@ -231,6 +235,7 @@ async function buscarCep(cep) {
 
   diag.fonte = fonte;
   diag.aproximado = aproximado;
+  if (lat != null) diag.ponto = { lat, lng };
   return { encontrado: !!endereco, indisponivel: !respondeu, endereco, lat, lng, aproximado, diag };
 }
 
