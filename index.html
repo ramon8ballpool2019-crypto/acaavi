@@ -3515,7 +3515,7 @@ window.adicionarCupom = async function() {
 };
 
 window.deletarCupom = async function(id) {
-  await fbDel('cupons', id);
+  await fbDelete('cupons', id);
   cupons = cupons.filter(c => c.id !== id);
   if(cupomAtivo && cupomAtivo.id === id) removerCupom();
   renderCuponsAdmin();

@@ -43,7 +43,7 @@ function coordenadaValida(lat, lng) {
   return Number.isFinite(lat) && Number.isFinite(lng) && lat > -34 && lat < 6 && lng > -74 && lng < -33;
 }
 
-const semAcento = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const semAcento = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 // Aceita "-19.69, -43.92" (como o Google Maps copia) e devolve {lat, lng}
 function lerCoord(texto) {
